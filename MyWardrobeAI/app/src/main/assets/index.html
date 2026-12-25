@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f5f1eb">
+<title>My Wardrobe AI</title>
+<style>
+:root{--bg:#f5f1eb;--ink:#25231f;--muted:#777168;--card:#fffdfa;--accent:#596b58;--line:#e7e0d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,sans-serif}
+header{padding:24px 20px 14px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:25px;margin:0;letter-spacing:-.7px}header small{color:var(--muted)}
+main{padding:0 16px 30px;max-width:680px;margin:auto}.tabs{display:flex;gap:8px;overflow:auto;padding:8px 0 16px}
+button,.tab{border:0;border-radius:13px;padding:11px 14px;background:#e9e3d9;color:var(--ink);font-weight:600}
+.tab.active,button.primary{background:var(--accent);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 5px 20px #493b2510}
+h2{font-size:18px;margin:0 0 12px}p{color:var(--muted);line-height:1.45;margin:6px 0 12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}label{font-size:13px;color:var(--muted);display:block;margin:12px 0 5px}
+select,input[type=text]{padding:11px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--accent)}.field{flex:1;min-width:120px}
+.man-wrap{display:flex;justify-content:center;background:#f0ece5;border-radius:16px;padding:15px;min-height:320px}
+svg{max-width:250px;width:100%;height:300px}.sil{fill:#c9c4bb;stroke:#8d887f;stroke-width:1.5}.garment{stroke:#655f57;stroke-width:1.2}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:white}
+.item img{width:100%;height:145px;object-fit:contain;background:#f7f5f1}.item div{padding:9px}.item b{font-size:13px}
+.item button{padding:7px 9px;font-size:12px;margin-top:6px}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #c9c1b6;border-radius:14px}
+small.note{display:block;color:var(--muted);font-size:12px;margin-top:10px}
+</style></head>
+<body>
+<header><div><h1>My Wardrobe</h1><small>Il tuo armadio, in versione digitale</small></div><span>✦</span></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="wardrobe">Armadio</button>
+<button class="tab" data-tab="mannequin">Manichino</button>
+<button class="tab" data-tab="outfits">Outfit</button>
+</nav>
+<section id="wardrobe" class="panel active">
+<div class="card"><h2>Aggiungi un tuo vestito</h2><p>Carica una foto dalla galleria. L'immagine resta sul dispositivo.</p>
+<label>Foto del capo</label><input id="photo" type="file" accept="image/*">
+<label>Nome</label><input id="name" type="text" placeholder="Es. Felpa grigia">
+<label>Categoria</label><select id="category"><option>Maglia</option><option>Pantaloni</option><option>Giacca</option><option>Scarpe</option><option>Accessori</option><option>Altro</option></select>
+<div class="row" style="margin-top:14px"><button class="primary" id="add">Aggiungi al guardaroba</button></div>
+<small class="note">Prima versione: caricamento e catalogazione. Lo scontorno AI locale sarà integrato in una fase successiva.</small></div>
+<div class="card"><h2>I miei capi <span id="count">(0)</span></h2><div id="items" class="grid"><div class="empty">Il tuo armadio digitale è vuoto. Aggiungi il primo capo.</div></div></div>
+</section>
+<section id="mannequin" class="panel">
+<div class="card"><h2>Manichino personalizzabile</h2><p>Anteprima 2D iniziale: seleziona il modello e regola le proporzioni.</p>
+<div class="row"><div class="field"><label>Modello</label><select id="gender"><option value="male">Maschile</option><option value="female">Femminile</option></select></div><div class="field"><label>Vista</label><select id="view"><option value="front">Davanti</option><option value="back">Dietro</option></select></div></div>
+<div class="man-wrap"><svg viewBox="0 0 240 340" aria-label="Manichino 2D">
+<g id="body" class="sil">
+<circle cx="120" cy="35" r="22"/><path id="torso" d="M92 65 Q120 55 148 65 L165 160 L145 177 L95 177 L75 160Z"/>
+<path id="arms" d="M92 69 L66 78 L48 164 L61 168 L88 105 M148 69 L174 78 L192 164 L179 168 L152 105Z"/>
+<path id="legs" d="M96 177 L118 177 L115 305 L94 305Z M122 177 L144 177 L147 305 L126 305Z"/>
+</g><g id="outfitLayer"></g>
+</svg></div>
+<div class="field"><label>Altezza</label><input id="height" type="range" min="150" max="200" value="177"><small id="heightVal">177 cm</small></div>
+<div class="field"><label>Larghezza spalle</label><input id="shoulders" type="range" min="70" max="125" value="100"></div>
+<div class="field"><label>Torace</label><input id="chest" type="range" min="70" max="125" value="100"></div>
+<div class="field"><label>Vita</label><input id="waist" type="range" min="65" max="125" value="95"></div>
+<div class="field"><label>Fianchi</label><input id="hips" type="range" min="70" max="130" value="100"></div>
+<small class="note">Le regolazioni sono indicative. La deformazione realistica dei capi e la vista posteriore fotografica saranno sviluppate nelle prossime versioni.</small>
+</div></section>
+<section id="outfits" class="panel"><div class="card"><h2>Componi un outfit</h2><p>Seleziona i capi che vuoi provare insieme.</p><div id="outfitChoices" class="empty">Aggiungi prima alcuni vestiti al guardaroba.</div><button class="primary" id="saveOutfit" style="margin-top:12px">Salva selezione</button><div id="savedOutfits" style="margin-top:12px"></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let clothes=JSON.parse(localStorage.getItem('mw_clothes')||'[]');let selected=new Set();
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='outfits')renderChoices()});
+function persist(){localStorage.setItem('mw_clothes',JSON.stringify(clothes));renderItems()}
+function renderItems(){$('count').textContent='('+clothes.length+')';$('items').innerHTML=clothes.length?clothes.map((c,i)=>`<div class="item"><img src="${c.src}"><div><b>${esc(c.name)}</b><br><small>${esc(c.category)}</small><br><button onclick="removeItem(${i})">Elimina</button></div></div>`).join(''):'<div class="empty">Il tuo armadio digitale è vuoto. Aggiungi il primo capo.</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.removeItem=i=>{clothes.splice(i,1);persist();renderChoices()}
+$('add').onclick=()=>{let f=$('photo').files[0];if(!f){alert('Seleziona prima una fotografia.');return}let r=new FileReader();r.onload=()=>{clothes.push({name:$('name').value.trim()||'Capo senza nome',category:$('category').value,src:r.result});persist();$('photo').value='';$('name').value=''};r.readAsDataURL(f)};
+function renderChoices(){$('outfitChoices').innerHTML=clothes.length?clothes.map((c,i)=>`<label style="display:flex;align-items:center;gap:8px;color:#25231f"><input type="checkbox" data-i="${i}" ${selected.has(i)?'checked':''}> ${esc(c.name)} · ${esc(c.category)}</label>`).join(''):'Nessun capo disponibile';$('outfitChoices').querySelectorAll('input').forEach(x=>x.onchange=()=>{let i=+x.dataset.i;x.checked?selected.add(i):selected.delete(i)})}
+$('saveOutfit').onclick=()=>{let names=[...selected].map(i=>clothes[i]?.name).filter(Boolean);if(!names.length){alert('Seleziona almeno un capo.');return}let saved=JSON.parse(localStorage.getItem('mw_outfits')||'[]');saved.push(names);localStorage.setItem('mw_outfits',JSON.stringify(saved));$('savedOutfits').innerHTML=saved.map((a,i)=>`<p><b>Outfit ${i+1}:</b> ${a.map(esc).join(' + ')}</p>`).join('')};
+['height','shoulders','chest','waist','hips'].forEach(id=>$(id).oninput=()=>{$('heightVal').textContent=$('height').value+' cm';updateMannequin()});
+$('gender').onchange=updateMannequin;$('view').onchange=updateMannequin;
+function updateMannequin(){let shoulder=+$('shoulders').value/100,chest=+$('chest').value/100,waist=+$('waist').value/100,hips=+$('hips').value/100;let torso=$('torso');let width=50*shoulder;let mid=50*chest;let w=35*waist;let h=45*hips;torso.setAttribute('d',`M ${120-mid/2} 65 Q120 55 ${120+mid/2} 65 L ${120+width/2} 160 L ${120+h/2} 177 L ${120-h/2} 177 L ${120-width/2} 160 Z`);let scale=+$('height').value/177;$('body').setAttribute('transform',`translate(0 ${170*(1-scale)}) scale(1 ${scale})`);if($('gender').value==='female'){$('torso').setAttribute('d',`M ${120-mid/2} 65 Q120 55 120 65 Q${120+mid/2} 65 ${120+mid/2} 85 L ${120+w/2} 145 L ${120+h/2} 177 L ${120-h/2} 177 L ${120-w/2} 145 L ${120-mid/2} 85 Z`)}}
+renderItems();updateMannequin();
+</script></body></html>
